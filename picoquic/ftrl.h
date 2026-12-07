@@ -1,27 +1,33 @@
 // ftrl.h
-#ifndef FTRL_H 
+#ifndef FTRL_H
 #define FTRL_H
 
+#include <cstdint>
+#include <map>
+#include <tuple>
+#include <utility>
 #include <vector>
-#include <functional>
-#include <queue>
-#include <map>  
-#include <random>
 #include "wrapper.h"
 
+/*
+ * Two-path FTRL learner with ellipsoidal smoothing and smooth WRR packet
+ * scheduling. ADWIN2 change detection resets reset_t (and optionally sum_g)
+ * from wrapper.cpp when abrupt bandwidth-ratio shifts occur.
+ */
 class FTRL {
-public: 
-    FTRL(int numPaths);     
+public:
+    explicit FTRL(int numPaths);
     void update(const double loss, int updating_timestep);
-    void second_timestep_update(); 
-    std::pair<int, int> drawAction();  
-    int numPaths; 
+    void second_timestep_update();
+    std::pair<int, int> drawAction();
+
+    int numPaths;
     double lr;
-    double r; 
+    double r;
     int updated_t;
     std::map<uint64_t, std::tuple<int, double, bool, uint64_t>> packetNumbertoTimestepMap0;
     std::map<uint64_t, std::tuple<int, double, bool, uint64_t>> packetNumbertoTimestepMap1;
-    std::map<int, std::tuple<uint64_t, bool, bool, double, uint64_t, uint64_t, double, double>> TimestepMap; 
+    std::map<int, std::tuple<uint64_t, bool, bool, double, uint64_t, uint64_t, double, double>> TimestepMap;
     std::map<int, double> XtAtTimeStep;
     int reset_t;
     double sum_g;
@@ -43,8 +49,7 @@ private:
     std::map<int, double> RAtTimeStep;
     double totalWeight;
     int t;
-    bool resetWRR; 
+    bool resetWRR;
 };
 
 #endif // FTRL_H
-
